@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>memegen</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="view-picker">
+
+  <!-- ============================================
+       HEADER: brand bar, shown on every view
+       ============================================ -->
+  <header class="app-header">
+    <h1 class="brand">memegen</h1>
+    <button id="back-btn" class="back-btn" aria-label="Change template">&larr; Change template</button>
+  </header>
+
+  <main>
+
+    <!-- ============================================
+         VIEW 1 — TEMPLATE PICKER
+         Grid of preloaded memes plus an upload tile.
+         Tapping a tile switches to the editor view.
+         ============================================ -->
+    <section id="picker-view" class="view picker-view">
+      <p class="hint">Pick a meme to get started</p>
+      <div id="template-grid" class="template-grid" role="list"></div>
+      <input type="file" id="upload-input" accept="image/*" hidden />
+    </section>
+
+    <!-- ============================================
+         VIEW 2 — EDITOR
+         Canvas preview + text inputs + download button.
+         Third text field is draggable on the canvas.
+         ============================================ -->
+    <section id="editor-view" class="view editor-view">
+      <div class="canvas-wrap">
+        <canvas id="meme-canvas"></canvas>
+      </div>
+
+      <div class="controls">
+        <!-- Fixed top text field -->
+        <div class="field">
+          <div class="field-label">
+            <span>Top text</span>
+            <span class="size-hint">size</span>
+          </div>
+          <input type="text" id="top-text" class="text-input" maxlength="80" autocomplete="off" />
+          <input type="range" id="top-size" class="size-slider" min="50" max="250" value="100" />
+        </div>
+
+        <!-- Fixed bottom text field -->
+        <div class="field">
+          <div class="field-label">
+            <span>Bottom text</span>
+            <span class="size-hint">size</span>
+          </div>
+          <input type="text" id="bottom-text" class="text-input" maxlength="80" autocomplete="off" />
+          <input type="range" id="bottom-size" class="size-slider" min="50" max="250" value="100" />
+        </div>
+
+        <!-- Dynamic draggable text boxes — added via the + button -->
+        <div id="boxes-container" class="boxes-container"></div>
+
+        <button id="add-box-btn" class="add-box-btn">+ Add text box</button>
+
+        <button id="download-btn" class="download-btn">Download meme</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

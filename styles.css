@@ -1,0 +1,295 @@
+/* ============================================
+   RESET + BASE
+   ============================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1115;
+  --panel: #1a1d24;
+  --panel-2: #242832;
+  --text: #f2f2f2;
+  --muted: #8b93a7;
+  --accent: #ffd23f;
+  --accent-press: #f0bd1f;
+  --border: #2a2f3a;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ============================================
+   HEADER
+   "Change template" button only appears in editor view
+   ============================================ */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+
+.back-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  display: none;
+}
+.back-btn:hover { color: var(--text); border-color: var(--muted); }
+
+main { flex: 1; }
+
+/* ============================================
+   VIEW SWITCHING
+   body.view-picker shows picker, body.view-editor shows editor.
+   ============================================ */
+.view { display: none; padding: 18px; max-width: 920px; margin: 0 auto; }
+body.view-picker #picker-view { display: block; }
+body.view-editor #editor-view { display: block; }
+body.view-editor .back-btn  { display: inline-block; }
+
+/* ============================================
+   PICKER VIEW
+   Responsive grid of template thumbnails.
+   ============================================ */
+.hint {
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.tpl-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.tpl-card:hover { border-color: var(--accent); }
+.tpl-card:active { transform: scale(0.97); }
+
+.tpl-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tpl-card .label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.85));
+  color: #fff;
+  padding: 18px 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tpl-card.upload {
+  flex-direction: column;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  border-style: dashed;
+}
+.tpl-card.upload .plus { font-size: 36px; line-height: 1; }
+.tpl-card.upload .text { font-size: 13px; }
+
+/* ============================================
+   EDITOR VIEW
+   Canvas on top, controls below.
+   ============================================ */
+.canvas-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+#meme-canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none; /* allow drag handling without scroll interference */
+  cursor: grab;
+  border-radius: 4px;
+}
+#meme-canvas.dragging { cursor: grabbing; }
+
+.controls { display: flex; flex-direction: column; gap: 14px; }
+
+/* ============================================
+   TEXT FIELDS
+   Each field: label row, text input, size slider.
+   ============================================ */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.size-hint { font-size: 11px; opacity: 0.7; }
+
+.text-input {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 16px; /* 16px prevents iOS zoom-on-focus */
+  font-family: inherit;
+  width: 100%;
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Size slider styling — accent-colored thumb, slim track */
+.size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+  margin-top: 2px;
+}
+.size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.size-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+/* ============================================
+   DYNAMIC BOX ROWS
+   Each draggable box gets its own labeled row with
+   a remove button.
+   ============================================ */
+.boxes-container { display: flex; flex-direction: column; gap: 14px; }
+
+.box-row {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.box-row .field-label { align-items: center; }
+.box-row .remove-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  line-height: 1;
+  font-size: 16px;
+  cursor: pointer;
+}
+.box-row .remove-btn:hover {
+  color: #ff7070;
+  border-color: #ff7070;
+}
+
+.add-box-btn {
+  background: transparent;
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.add-box-btn:hover { background: rgba(255, 210, 63, 0.08); }
+
+.download-btn {
+  background: var(--accent);
+  color: #111;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background 0.12s ease;
+}
+.download-btn:hover { background: var(--accent-press); }
+.download-btn:active { transform: scale(0.99); }
+.download-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ============================================
+   MOBILE TWEAKS
+   ============================================ */
+@media (max-width: 480px) {
+  .app-header { padding: 12px 14px; }
+  .brand { font-size: 20px; }
+  .view { padding: 14px; }
+  .template-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+  }
+  .back-btn { padding: 6px 10px; font-size: 13px; }
+}
